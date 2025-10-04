@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuch Khaas Tumhare Liye</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts for custom typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom styles and animations -->
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent; /* Removes blue tap highlight on mobile */
+        }
+
+        /* Loading Animation Styles */
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background-color: #FFF5F7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.7s ease-out, visibility 0.7s ease-out;
+        }
+        .loader-hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .loader-heart {
+            width: 100px;
+            height: 100px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FF6B9D'%3E%3Cpath d='M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z'/%3E%3C/svg%3E") no-repeat center center;
+            background-size: contain;
+            animation: heart-pulse 1.2s ease-in-out infinite;
+        }
+        @keyframes heart-pulse {
+            0% { transform: scale(0.95); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(0.95); }
+        }
+
+        /* All custom animations from the original file */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideRight { from { opacity: 0; transform: translateX(-50px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes slideLeft { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        @keyframes float { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-20px) rotate(5deg); } }
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.1); } 50% { transform: scale(1); } 75% { transform: scale(1.15); } }
+        @keyframes bounceGentle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes riseUp { from { bottom: -20px; opacity: 1; } to { bottom: 100vh; opacity: 0; } }
+        @keyframes fallDown { from { top: -10%; } to { top: 110%; } }
+        @keyframes drawLine { from { stroke-dasharray: 0 1000; } to { stroke-dasharray: 1000 1000; } }
+
+        .animate-fadeIn { animation: fadeIn 1s ease-out; }
+        .animate-slideIn { animation: slideIn 0.6s ease-out; }
+        .animate-slideDown { animation: slideDown 0.8s ease-out; }
+        .animate-slideUp { animation: slideUp 0.8s ease-out; }
+        .animate-slideRight { animation: slideRight 0.8s ease-out; }
+        .animate-slideLeft { animation: slideLeft 0.8s ease-out; }
+        .animate-zoomIn { animation: zoomIn 0.6s ease-out; }
+        .animate-heartbeat { animation: heartbeat 1.5s ease-in-out infinite; }
+        .animate-bounceGentle { animation: bounceGentle 3s ease-in-out infinite; }
+        .animate-riseUp { animation: riseUp 8s linear forwards; }
+        .animate-fallDown { animation: fallDown 5s linear forwards; }
+        .animate-drawLine { animation: drawLine 2s ease-out forwards; }
+    </style>
+</head>
+<body>
+    <!-- Loading Animation -->
+    <div id="loader">
+        <div class="loader-heart"></div>
+    </div>
+
+    <!-- Root element for the React app -->
+    <div id="root"></div>
+
+    <!-- React and ReactDOM libraries -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel for JSX transpilation in the browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- React application code -->
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- Icon Components (Replicating lucide-react) ---
+        const Icon = ({ children, size = 24, className = '', fill = 'none', stroke = 'currentColor', viewBox = "0 0 24 24" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox={viewBox} fill={fill} stroke={stroke} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{children}</svg>
+        );
+        const Volume2 = (props) => <Icon {...props}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></Icon>;
+        const VolumeX = (props) => <Icon {...props}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><line x1="23" y1="9" x2="17" y2="15" /><line x1="17" y1="9" x2="23" y2="15" /></Icon>;
+        const ChevronRight = (props) => <Icon {...props}><path d="m9 18 6-6-6-6" /></Icon>;
+        const Heart = (props) => <Icon {...props}><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></Icon>;
+        const Sparkles = (props) => <Icon {...props}><path d="M9.93 2.25a2.5 2.5 0 0 1 4.14 0l.93 1.61a1 1 0 0 0 .8.54l1.8.26a2.5 2.5 0 0 1 1.39 4.25l-1.3 1.3a1 1 0 0 0 0 1.42l1.3 1.3a2.5 2.5 0 0 1-1.4 4.25l-1.8.26a1 1 0 0 0-.8.54l-.93 1.61a2.5 2.5 0 0 1-4.14 0l-.93-1.61a1 1 0 0 0-.8-.54l-1.8-.26a2.5 2.5 0 0 1-1.4-4.25l1.3-1.3a1 1 0 0 0 0-1.42l-1.3-1.3a2.5 2.5 0 0 1 1.4-4.25l1.8-.26a1 1 0 0 0 .8-.54zM2.25 10l-1.61.93a1 1 0 0 0-.54.8l-.26 1.8a2.5 2.5 0 0 0 4.25 1.4l1.3-1.3a1 1 0 0 0-1.42 0l-1.3 1.3a2.5 2.5 0 0 0-1.4-4.25l1.8-.26a1 1 0 0 0 .54-.8zM10 21.75l.93-1.61a1 1 0 0 0 .54-.8l.26-1.8a2.5 2.5 0 0 0-4.25-1.4l-1.3 1.3a1 1 0 0 0 0 1.42l1.3 1.3a2.5 2.5 0 0 0 4.25-1.4l-.26-1.8a1 1 0 0 0-.54-.8z" /></Icon>;
+        const Star = (props) => <Icon {...props}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></Icon>;
+        const Award = (props) => <Icon {...props}><circle cx="12" cy="8" r="6" /><path d="M15.48 13.82a1 1 0 0 0-1.46 1.46l1.42 1.42a1 1 0 0 0 1.42 0l4.24-4.24a1 1 0 0 0 0-1.42l-1.42-1.42a1 1 0 0 0-1.46 1.46L18.5 12l-3.02 1.82zM8.52 13.82a1 1 0 0 1 1.46 1.46l-1.42 1.42a1 1 0 0 1-1.42 0L2.9 12.46a1 1 0 0 1 0-1.42l1.42-1.42a1 1 0 0 1 1.46 1.46L5.5 12l3.02 1.82z" /></Icon>;
+        const Gift = (props) => <Icon {...props}><path d="M20 12v10H4V12" /><path d="M2 7h20v5H2z" /><path d="M12 22V7" /><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" /><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" /></Icon>;
+        const Music = (props) => <Icon {...props}><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></Icon>;
+        const Smile = (props) => <Icon {...props}><circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><line x1="9" y1="9" x2="9.01" y2="9" /><line x1="15" y1="9" x2="15.01" y2="9" /></Icon>;
+        const Crown = (props) => <Icon {...props}><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14" /></Icon>;
+        const Zap = (props) => <Icon {...props}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></Icon>;
+
+        // --- Main Tribute Page Component ---
+        function TributePage() {
+            const [currentPage, setCurrentPage] = useState(0);
+            const [envelopeOpen, setEnvelopeOpen] = useState(false);
+            const [musicPlaying, setMusicPlaying] = useState(false);
+            const [currentSong, setCurrentSong] = useState(0);
+            const [score, setScore] = useState(0);
+            const [hearts, setHearts] = useState([]);
+            const [showGame, setShowGame] = useState(false);
+            const [memoryCards, setMemoryCards] = useState([]);
+            const [flippedCards, setFlippedCards] = useState([]);
+            const [matchedCards, setMatchedCards] = useState([]);
+            const [particles, setParticles] = useState([]);
+            const audioRef = useRef(null);
+
+            const songs = [
+                "https://github.com/ideafy1/assetsmarya/raw/refs/heads/main/81%20-%20Khuda%20Jaane%20(Bachna%20Ae%20Haseeno)%20-%20K.K.-(Mr-Jat.in).mp3",
+                "https://github.com/ideafy1/assetsmarya/raw/refs/heads/main/Dil%20Ibaadat%20Tum%20Ile%20Original%20Motion%20Picturetrack%20128%20Kbps.mp3"
+            ];
+            
+            useEffect(() => {
+                // Attempt to autoplay music instantly when the component loads
+                // Note: Most modern browsers block autoplay with sound until the user interacts with the page (e.g., clicks).
+                // This code will attempt to play, and the first click will ensure it starts if blocked.
+                setMusicPlaying(true);
+            }, []);
+
+            useEffect(() => {
+                if (audioRef.current) {
+                    if (musicPlaying) {
+                        audioRef.current.play().catch(e => console.log("Audio autoplay was blocked by the browser. User interaction is needed."));
+                    } else {
+                        audioRef.current.pause();
+                    }
+                }
+            }, [musicPlaying, currentSong]);
+
+            useEffect(() => {
+                const interval = setInterval(() => {
+                    if (currentPage > 0) {
+                        setParticles(prev => [...prev, {
+                            id: Math.random(),
+                            x: Math.random() * 100,
+                            icon: Math.random() > 0.5 ? 'heart' : 'sparkle'
+                        }]);
+                    }
+                }, 2000);
+                return () => clearInterval(interval);
+            }, [currentPage]);
+
+            useEffect(() => {
+                const cleanup = setInterval(() => {
+                    setParticles(prev => prev.slice(-15));
+                }, 5000);
+                return () => clearInterval(cleanup);
+            }, []);
+
+            const initMemoryGame = () => {
+                const icons = [Heart, Star, Sparkles, Gift, Crown, Zap, Award, Smile];
+                const shuffled = [...icons, ...icons].sort(() => Math.random() - 0.5).map((icon, index) => ({ id: index, icon: icon }));
+                setMemoryCards(shuffled);
+                setFlippedCards([]);
+                setMatchedCards([]);
+            };
+
+            const handleCardClick = (cardId) => {
+                if (flippedCards.length === 2 || flippedCards.some(c => c.id === cardId) || matchedCards.some(c => c.id === cardId)) return;
+                const card = memoryCards.find(c => c.id === cardId);
+                const newFlipped = [...flippedCards, card];
+                setFlippedCards(newFlipped);
+                if (newFlipped.length === 2) {
+                    const [firstCard, secondCard] = newFlipped;
+                    if (firstCard.icon === secondCard.icon) {
+                        setMatchedCards(prev => [...prev, firstCard, secondCard]);
+                        setScore(score + 10);
+                        createConfetti();
+                        setFlippedCards([]);
+                    } else {
+                        setTimeout(() => setFlippedCards([]), 1000);
+                    }
+                }
+            };
+            
+            const createConfetti = () => {
+                for (let i = 0; i < 20; i++) {
+                    setParticles(prev => [...prev, { id: Math.random(), x: Math.random() * 100, icon: 'star' }]);
+                }
+            };
+
+            const startHeartGame = () => {
+                setShowGame(true);
+                const interval = setInterval(() => {
+                    setHearts(prev => [...prev, { id: Math.random(), x: Math.random() * 90, y: -10 }]);
+                }, 1000);
+                setTimeout(() => {
+                    clearInterval(interval);
+                    setShowGame(false);
+                    setHearts([]);
+                }, 15000);
+            };
+
+            const catchHeart = (heartId) => {
+                setHearts(prev => prev.filter(h => h.id !== heartId));
+                setScore(score + 5);
+                createConfetti();
+            };
+
+            const handleEnvelopeClick = () => {
+                setEnvelopeOpen(true);
+                if (!musicPlaying) {
+                  setMusicPlaying(true);
+                }
+                setTimeout(() => setCurrentPage(1), 2000);
+            };
+
+            const nextPage = () => {
+                if (currentPage < 4) {
+                    const newPage = currentPage + 1;
+                    setCurrentPage(newPage);
+                    if (newPage === 3) initMemoryGame();
+                }
+            };
+
+            const goToPage = (pageNum) => {
+                setCurrentPage(pageNum);
+                if (pageNum === 3 && memoryCards.length === 0) {
+                    initMemoryGame();
+                }
+            };
+
+            const toggleMusic = () => setMusicPlaying(!musicPlaying);
+
+            const switchSong = () => {
+                setCurrentSong((prevSong) => (prevSong + 1) % songs.length);
+            };
+            
+            const handleStartOver = () => {
+                setCurrentPage(0);
+                setScore(0);
+                setEnvelopeOpen(false);
+                setHearts([]);
+                setShowGame(false);
+                setMemoryCards([]);
+                setFlippedCards([]);
+                setMatchedCards([]);
+                setMusicPlaying(false);
+            };
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-[#FFF5F7] via-[#FFF9FB] to-[#FFEEF5] relative overflow-hidden">
+                    <div className="fixed inset-0 pointer-events-none overflow-hidden">
+                        <div className="absolute top-10 left-10 w-32 h-32 bg-[#FFE4E9] rounded-full opacity-40 blur-3xl animate-pulse"></div>
+                        <div className="absolute bottom-20 right-10 w-40 h-40 bg-[#FFD4E5] rounded-full opacity-30 blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+                        <div className="absolute top-1/3 right-1/4 w-24 h-24 bg-[#F5D4FF] rounded-full opacity-25 blur-2xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+                        {particles.map(p => (<div key={p.id} className="absolute animate-riseUp" style={{left: `${p.x}%`, bottom: '-20px'}}>{p.icon === 'heart' ? <Heart size={20} className="text-[#FFB5C5] opacity-60" fill="#FFB5C5"/> : p.icon === 'star' ? <Star size={20} className="text-[#FFD700] opacity-60" fill="#FFD700"/> : <Sparkles size={20} className="text-[#FFB5C5] opacity-60"/>}</div>))}
+                        {[...Array(12)].map((_, i) => <Heart key={i} size={16 + Math.random() * 12} className="absolute text-[#FFB5C5] opacity-20" style={{top: `${Math.random() * 100}%`, left: `${Math.random() * 100}%`, animation: `float ${5 + Math.random() * 5}s ease-in-out infinite`, animationDelay: `${Math.random() * 5}s`}} fill="currentColor"/>)}
+                    </div>
+                    <audio ref={audioRef} src={songs[currentSong]} loop />
+                    {score > 0 && (<div className="fixed top-6 left-6 z-50 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg border-2 border-[#FFB5C5]/30"><div className="flex items-center gap-2"><Star size={20} className="text-[#FFD700]" fill="#FFD700"/><span className="font-bold text-[#FF6B9D]">{score}</span></div></div>)}
+                    <div className="fixed top-6 right-6 z-50 flex items-center gap-3">
+                        <button onClick={switchSong} className="w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full shadow-lg flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-200 border-2 border-[#FFB5C5]/30"><Music size={20} className="text-[#FF6B9D]" /></button>
+                        <button onClick={toggleMusic} className="w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full shadow-lg flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-200 border-2 border-[#FFB5C5]/30">{musicPlaying ? <Volume2 size={20} className="text-[#FF6B9D]" /> : <VolumeX size={20} className="text-[#FF6B9D]" />}</button>
+                    </div>
+                    {showGame && (<div className="fixed inset-0 z-40 pointer-events-none">{hearts.map(h => (<button key={h.id} onClick={() => catchHeart(h.id)} className="absolute pointer-events-auto animate-fallDown cursor-pointer hover:scale-125 transition-transform" style={{left: `${h.x}%`, top: `${h.y}%`}}><Heart size={32} className="text-[#FF6B9D]" fill="#FF6B9D"/></button>))}</div>)}
+                    {currentPage > 0 && currentPage < 4 && (<div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50 flex items-center gap-3">{[1, 2, 3, 4].map(p => (<button key={p} onClick={() => goToPage(p)} className={`transition-all duration-300 rounded-full hover:scale-125 ${currentPage === p ? "w-10 h-3 bg-gradient-to-r from-[#FF6B9D] to-[#FFB5C5] shadow-lg" : "w-3 h-3 bg-white/60 hover:bg-white/80"}`}/>))}</div>)}
+                    <div className="relative z-10 min-h-screen">
+                        {currentPage === 0 && (<div className="min-h-screen flex flex-col items-center justify-center px-6 animate-fadeIn"><div className="text-center mb-12 animate-slideDown"><h1 className="text-4xl md:text-6xl font-bold text-[#2D2D2D] mb-4" style={{fontFamily: "Plus Jakarta Sans, sans-serif"}}>Kuch Khaas <span className="text-[#FF6B9D]">Tumhare Liye</span></h1><p className="text-lg md:text-xl text-[#666] italic" style={{fontFamily: "Plus Jakarta Sans, sans-serif"}}>A belated birthday gift from the heart...</p></div><button onClick={handleEnvelopeClick} disabled={envelopeOpen} className="relative group animate-bounceGentle"><svg width="280" height="200" viewBox="0 0 280 200" className={`transition-all duration-1000 ${envelopeOpen?'scale-110':'hover:scale-105 group-hover:rotate-3'}`}><rect x="20" y="60" width="240" height="140" rx="8" fill="#FFE4E9" stroke="#FFB5C5" strokeWidth="2"/><path d="M 20 60 L 140 140 L 260 60" fill="#FFD4E5" stroke="#FFB5C5" strokeWidth="2" className={`transition-all duration-1000 origin-top ${envelopeOpen?'opacity-0 -translate-y-8':'opacity-100'}`}/><path d="M 20 60 L 140 10 L 260 60 L 140 120 Z" fill="#FFCAD4" stroke="#FFB5C5" strokeWidth="2" className={`transition-all duration-1000 ${envelopeOpen?'rotate-[-180deg]':'rotate-0'}`} style={{transformOrigin:'140px 60px'}}/><circle cx="140" cy="60" r="16" fill="#FF6B9D" className={`transition-all duration-500 ${envelopeOpen?'scale-0':'scale-100 animate-heartbeat'}`}/><Heart size={16} className={`absolute top-[52px] left-[132px] text-white transition-all duration-500 ${envelopeOpen?'scale-0':'scale-100'}`} fill="white"/><rect x="40" y={envelopeOpen?"40":"80"} width="200" height="140" rx="4" fill="white" stroke="#FFB5C5" strokeWidth="1" className={`transition-all duration-1000 ${envelopeOpen?'translate-y-[-20px] opacity-100':'opacity-70'}`}/></svg>{!envelopeOpen && (<div className="mt-6 text-center"><p className="text-lg md:text-xl font-medium text-[#FF6B9D] animate-pulse" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>✨ Tap to Open Your Special Message ✨</p></div>)}</button>{envelopeOpen && (<div className="mt-8 text-center animate-fadeIn"><p className="text-2xl md:text-4xl font-bold text-[#FF6B9D] animate-pulse" style={{fontFamily:"Caveat, cursive"}}>Opening your special message...</p><Sparkles size={40} className="inline-block text-[#FFB5C5] mt-4 animate-spin"/></div>)}</div>)}
+                        {currentPage === 1 && (<div className="min-h-screen flex flex-col items-center justify-center px-6 py-20 animate-slideIn"><div className="max-w-3xl mx-auto space-y-8"><div className="flex justify-center mb-8 animate-zoomIn"><div className="relative group"><div className="absolute -inset-1 bg-gradient-to-r from-[#FF6B9D] to-[#FFB5C5] rounded-full opacity-75 group-hover:opacity-100 blur animate-pulse"></div><img src="https://github.com/ideafy1/assetsmarya/blob/main/WhatsApp%20Image%202025-10-04%20at%2002.15.30_a78d166f.jpg?raw=true" alt="Special Person" className="relative w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-white shadow-2xl transform hover:scale-105 transition-all duration-300"/><div className="absolute -top-2 -right-2"><Crown size={32} className="text-[#FFD700] animate-bounce" fill="#FFD700"/></div></div></div><div className="relative inline-block w-full text-center mb-8"><h2 className="text-4xl md:text-6xl font-bold text-[#2D2D2D] mb-2 animate-slideDown" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>Tum Meri Zindagi Mein...</h2><svg className="absolute left-0 w-full h-3 -bottom-2" viewBox="0 0 400 12" fill="none"><path d="M 5 6 Q 100 2, 200 6 T 395 6" stroke="#FFB5C5" strokeWidth="3" strokeLinecap="round" fill="none" className="animate-drawLine"/></svg></div><div className="bg-white/70 backdrop-blur-md rounded-3xl p-6 md:p-10 shadow-2xl border-2 border-[#FFE4E9] animate-slideUp hover:shadow-3xl transition-all duration-500 hover:scale-[1.02]"><p className="text-lg md:text-2xl text-[#2D2D2D] leading-relaxed font-medium" style={{fontFamily:"Plus Jakarta Sans, sans-serif",lineHeight:"1.8"}}><Sparkles size={24} className="inline text-[#FF6B9D] mr-2 animate-spin" style={{animationDuration:'3s'}}/>You came into my life like a divine gift from above, three years ago. I didn't know that someone could change my entire world like you did. <Heart size={24} className="inline text-[#FF6B9D] mx-2 animate-heartbeat" fill="#FF6B9D"/> In this past year, we became so close that I found in you what I only found in my mother: unconditional respect, trust, and guidance. <Star size={24} className="inline text-[#FF6B9D] mx-2 animate-pulse" fill="#FFB5C5"/> You are not just someone special, you are THE ONE who brought massive positive change to my life, my thoughts, my dreams. <Sparkles size={24} className="inline text-[#FF6B9D] ml-2 animate-bounce"/></p></div><div className="flex justify-center mt-8"><button onClick={startHeartGame} className="bg-gradient-to-r from-[#FF6B9D] to-[#FFB5C5] text-white px-6 py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 active:scale-95 animate-pulse" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>🎮 Play Heart Catching Game! 🎮</button></div><div className="flex justify-center animate-bounceGentle"><img src="https://i.ibb.co/d03TgkCZ/STK-20251004-WA0002.webp" alt="Flapping hands cat" className="w-32 h-32 md:w-40 md:h-40 hover:scale-125 transition-transform duration-300 cursor-pointer" onClick={()=>createConfetti()}/></div><button onClick={nextPage} className="group mt-8 bg-gradient-to-r from-[#FF6B9D] to-[#FFB5C5] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 active:scale-95 flex items-center gap-2 mx-auto" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>Continue Reading <ChevronRight size={20} className="group-hover:translate-x-2 transition-transform"/></button></div></div>)}
+                        {currentPage === 2 && (<div className="min-h-screen flex flex-col items-center justify-center px-6 py-20 animate-slideIn"><div className="max-w-3xl mx-auto space-y-8"><div className="flex justify-center mb-8 animate-zoomIn"><div className="relative group"><div className="absolute -inset-1 bg-gradient-to-r from-[#FFB5C5] to-[#FF6B9D] rounded-full opacity-75 group-hover:opacity-100 blur animate-pulse"></div><img src="https://github.com/ideafy1/assetsmarya/blob/main/WhatsApp%20Image%202025-10-04%20at%2002.15.31_aced8c64.jpg?raw=true" alt="Special Person" className="relative w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-white shadow-2xl transform hover:scale-105 transition-all duration-300"/><div className="absolute -bottom-2 -right-2"><Star size={32} className="text-[#FFD700] animate-spin" fill="#FFD700" style={{animationDuration:'3s'}}/></div></div></div><div className="relative inline-block w-full text-center mb-8"><h2 className="text-4xl md:text-6xl font-bold text-[#2D2D2D] mb-2 animate-slideDown" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>Tum Kaun Ho? ✨</h2><p className="text-xl md:text-2xl text-[#666] mt-4 italic animate-fadeIn" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>You are strength, discipline, and pure love</p></div><div className="bg-white/70 backdrop-blur-md rounded-3xl p-6 md:p-10 shadow-2xl border-2 border-[#FFE4E9] animate-slideUp hover:shadow-3xl transition-all duration-500 hover:scale-[1.02]"><p className="text-lg md:text-2xl text-[#2D2D2D] leading-relaxed font-medium" style={{fontFamily:"Plus Jakarta Sans, sans-serif",lineHeight:"1.8"}}><Award size={24} className="inline text-[#FF6B9D] mr-2 animate-bounce"/>You are so hardworking and your dedication inspires me every single day. <Heart size={24} className="inline text-[#FF6B9D] mx-2 animate-heartbeat" fill="#FF6B9D"/> You are honest and helpful, and your truth and kindness light up the entire world around you. <Star size={24} className="inline text-[#FF6B9D] mx-2 animate-pulse" fill="#FFB5C5"/> You are disciplined like the Indian Army: strong, strict, uncompromising in the best way possible. <Crown size={24} className="inline text-[#FFD700] mx-2 animate-bounce" fill="#FFD700"/> Family is your number one priority, and your love for them shows the beautiful, pure heart you have. <Sparkles size={24} className="inline text-[#FF6B9D] ml-2 animate-spin" style={{animationDuration:'2s'}}/></p></div><div className="flex justify-center animate-pulse" style={{animationDuration:'2s'}}><img src="https://i.ibb.co/KcdPQ0bG/STK-20251004-WA0001.webp" alt="Hearts from basket cat" className="w-32 h-32 md:w-40 md:h-40 hover:scale-125 transition-transform duration-300 cursor-pointer" onClick={()=>createConfetti()}/></div><button onClick={nextPage} className="group mt-8 bg-gradient-to-r from-[#FF6B9D] to-[#FFB5C5] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 active:scale-95 flex items-center gap-2 mx-auto" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>Continue to Memory Game <ChevronRight size={20} className="group-hover:translate-x-2 transition-transform"/></button></div></div>)}
+                        {currentPage === 3 && (<div className="min-h-screen flex flex-col items-center justify-center px-6 py-20 animate-slideIn"><div className="max-w-4xl mx-auto text-center space-y-8"><h2 className="text-4xl md:text-6xl font-bold text-[#2D2D2D] mb-4 animate-slideDown" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>🎮 Memory Game! 🎮</h2><p className="text-xl md:text-2xl text-[#666] mb-8 animate-fadeIn" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>Match the pairs to unlock the next page!</p><div className="grid grid-cols-4 gap-3 md:gap-4 max-w-md mx-auto mb-8">{memoryCards.map(c => { const Icon = c.icon; const isFlipped = flippedCards.some(fc => fc.id === c.id) || matchedCards.some(mc => mc.id === c.id); const isMatched = matchedCards.some(mc => mc.id === c.id); return (<button key={c.id} onClick={() => handleCardClick(c.id)} disabled={isMatched} className={`aspect-square rounded-2xl transition-all duration-500 transform ${isFlipped?'bg-gradient-to-br from-[#FF6B9D] to-[#FFB5C5] scale-105':'bg-white/80 hover:bg-white hover:scale-105'} ${isMatched?'opacity-50 cursor-not-allowed':'cursor-pointer'} shadow-lg hover:shadow-xl border-2 border-[#FFE4E9]`}><div className="w-full h-full flex items-center justify-center">{isFlipped?(<Icon size={32} className="text-white" fill="white"/>):(<Heart size={32} className="text-[#FFB5C5]"/>)}</div></button>);})}</div>{matchedCards.length === memoryCards.length && memoryCards.length > 0 && (<div className="animate-zoomIn"><p className="text-2xl font-bold text-[#FF6B9D] mb-4">🎉 You Won! 🎉</p><button onClick={nextPage} className="group bg-gradient-to-r from-[#FF6B9D] to-[#FFB5C5] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 active:scale-95 flex items-center gap-2 mx-auto" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>Continue to Final Message <ChevronRight size={20} className="group-hover:translate-x-2 transition-transform"/></button></div>)}</div></div>)}
+                        {currentPage === 4 && (<div className="min-h-screen flex flex-col items-center justify-center px-6 py-20 animate-slideIn"><div className="max-w-4xl mx-auto space-y-12"><div className="relative inline-block w-full text-center animate-zoomIn"><h2 className="text-4xl md:text-6xl font-bold text-[#2D2D2D] mb-2" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>Our Beautiful Journey 🌟</h2></div><div className="relative py-8 px-4"><div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-1 bg-gradient-to-b from-[#FF6B9D] via-[#FFB5C5] to-[#FF6B9D] transform md:-translate-x-1/2"></div><div className="space-y-16"><div className="relative animate-slideRight" style={{animationDelay:'0.2s'}}><div className="absolute left-8 md:left-1/2 w-8 h-8 bg-gradient-to-br from-[#FF6B9D] to-[#FFB5C5] rounded-full transform md:-translate-x-1/2 border-4 border-white shadow-2xl z-10 animate-heartbeat"><Sparkles size={16} className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white"/></div><div className="ml-20 md:ml-0 md:w-[calc(50%-3rem)] md:mr-auto bg-gradient-to-br from-white/90 to-white/70 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border-2 border-[#FFE4E9] hover:scale-105 transition-all duration-500 hover:shadow-3xl"><h3 className="text-2xl md:text-3xl font-bold text-[#FF6B9D] mb-3 flex items-center gap-2" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}><Star size={28} fill="#FFD700" className="text-[#FFD700] animate-spin" style={{animationDuration:'4s'}}/>3 Years Ago</h3><p className="text-base md:text-lg text-[#444] leading-relaxed" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>We first met, and little did I know you would become my guiding light, my inspiration, my everything.</p></div></div><div className="relative animate-slideLeft" style={{animationDelay:'0.4s'}}><div className="absolute left-8 md:left-1/2 w-8 h-8 bg-gradient-to-br from-[#FFB5C5] to-[#FF6B9D] rounded-full transform md:-translate-x-1/2 border-4 border-white shadow-2xl z-10 animate-heartbeat" style={{animationDelay:'0.5s'}}><Heart size={16} className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white" fill="white"/></div><div className="ml-20 md:ml-auto md:w-[calc(50%-3rem)] bg-gradient-to-br from-white/90 to-white/70 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border-2 border-[#FFE4E9] hover:scale-105 transition-all duration-500 hover:shadow-3xl"><h3 className="text-2xl md:text-3xl font-bold text-[#FF6B9D] mb-3 flex items-center gap-2" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}><Heart size={28} fill="#FF6B9D" className="text-[#FF6B9D] animate-heartbeat"/>This Past Year</h3><p className="text-base md:text-lg text-[#444] leading-relaxed" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>We became extremely close. You became as important as my mother, someone I respect deeply and completely.</p></div></div><div className="relative animate-slideRight" style={{animationDelay:'0.6s'}}><div className="absolute left-8 md:left-1/2 w-8 h-8 bg-gradient-to-br from-[#FF6B9D] to-[#FFD700] rounded-full transform md:-translate-x-1/2 border-4 border-white shadow-2xl z-10 animate-heartbeat" style={{animationDelay:'1s'}}><Crown size={16} className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white" fill="white"/></div><div className="ml-20 md:ml-0 md:w-[calc(50%-3rem)] md:mr-auto bg-gradient-to-br from-white/90 to-white/70 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border-2 border-[#FFE4E9] hover:scale-105 transition-all duration-500 hover:shadow-3xl"><h3 className="text-2xl md:text-3xl font-bold text-[#FF6B9D] mb-3 flex items-center gap-2" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}><Crown size={28} fill="#FFD700" className="text-[#FFD700] animate-bounce"/>Today & Forever</h3><p className="text-base md:text-lg text-[#444] leading-relaxed" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>You are THE ONE: my divine gift, my inspiration, my respected guide, my sacred blessing from above.</p></div></div></div></div><div className="relative mt-16 animate-zoomIn" style={{animationDelay:'0.8s'}}><div className="absolute -inset-2 bg-gradient-to-r from-[#FF6B9D] via-[#FFB5C5] to-[#FF6B9D] rounded-3xl opacity-75 blur-xl animate-pulse"></div><div className="relative bg-gradient-to-br from-[#FF6B9D] via-[#FFB5C5] to-[#FF6B9D] rounded-3xl p-8 md:p-12 shadow-3xl text-white"><div className="flex justify-center mb-6"><Gift size={48} className="animate-bounce"/></div><h3 className="text-3xl md:text-5xl font-bold mb-6 text-center" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>Happy Belated Birthday! 🎉</h3><p className="text-lg md:text-2xl leading-relaxed text-center mb-6" style={{fontFamily:"Plus Jakarta Sans, sans-serif",lineHeight:"1.8"}}>I value your decisions as much as I value my mother's. <Heart size={24} className="inline mx-2 animate-heartbeat" fill="white"/> You are not just special, you are sacred to me. <Star size={24} className="inline mx-2 animate-pulse" fill="white"/> Thank you for being the positive change in my life. <Sparkles size={24} className="inline mx-2 animate-spin" style={{animationDuration:'2s'}}/> Thank you for being YOU, forever and always.</p><div className="flex items-center justify-center gap-4 mt-8"><Heart size={32} fill="white" className="animate-heartbeat"/><Sparkles size={32} className="animate-spin" style={{animationDuration:'3s'}}/><Star size={32} fill="white" className="animate-pulse"/><Crown size={32} fill="white" className="animate-bounce"/><Gift size={32} className="animate-pulse"/></div></div></div><button onClick={handleStartOver} className="mt-12 bg-white text-[#FF6B9D] px-8 py-4 rounded-full font-semibold text-lg shadow-2xl hover:shadow-3xl transition-all duration-300 hover:scale-110 active:scale-95 mx-auto block animate-pulse" style={{fontFamily:"Plus Jakarta Sans, sans-serif"}}>↻ Relive the Experience ↻</button></div></div>)}
+                    </div>
+                </div>
+            );
+        }
+
+        const container = document.getElementById('root');
+        const root = ReactDOM.createRoot(container);
+        root.render(<TributePage />);
+    </script>
+    
+    <!-- Script to hide the loader -->
+    <script>
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            if (loader) {
+                setTimeout(() => {
+                    loader.classList.add('loader-hidden');
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                    }, 700); 
+                }, 500); 
+            }
+        });
+    </script>
+</body>
+</html>
+
+
